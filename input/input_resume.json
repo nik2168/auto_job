@@ -1,0 +1,78 @@
+{
+  "name": "NIKHIL KOSHAL",
+  "contact": {
+    "github_handle": "nik2168",
+    "email": "nikhilyadavhry@gmail.com",
+    "linkedin_label": "Linkedin",
+    "portfolio_label": "Portfolio",
+    "mobile": "+91 8396810722"
+  },
+  "education": {
+    "institution": "INDIRA GANDHI UNIVERSITY",
+    "location": "Rewari, Haryana",
+    "degree": "Masters In Computer Applications;  CGPA: 8.9",
+    "date": "June, 2024-2026",
+    "courses": "Software Engineering, Data Structures and Algorithms, Computer Networking, Software Development, Object-Oriented Programming, Database Management System, Operating System, Machine Learning, AI"
+  },
+  "skills": [
+    ["Languages:", " JavaScript, TypeScript, Python, C++, C, Java"],
+    ["Frontend:", " React Native, React.js, Next.js, Redux, Streamlit, HTML, CSS"],
+    ["Backend:", " Node.js, Express.js, Fast API, RESTful APIs, WebSockets"],
+    ["Technical Skills:", " Frontend Development, Backend Development, Web Optimization, Microservices"],
+    ["AI/ML (basics):", " LangChain, Langgraph, Clustering, Hugging Face, AI agents, RAG"],
+    ["DevOps & Tools:", " Docker, Git, Postman"]
+  ],
+  "experience": [
+    {
+      "company": "MindCres Technologies",
+      "location": "hybrid, India",
+      "role": "Jr. Software Engineer - Full Stack",
+      "date": "Jul 2025 – current",
+      "bullets": [
+        "Developing and maintaining cross-platform mobile applications using React Native for both iOS and Android.",
+        "Built a LangGraph-based FastAPI backend for review sentimental analysis using RAG & LangChain."
+      ]
+    },
+    {
+      "company": "Codespark Labs",
+      "location": "Delhi, India",
+      "role": "Software Development Engineer - Full Stack",
+      "date": "Jan 2025 – May2025",
+      "bullets": [
+        "Eliminated complex circular dependencies caused by tightly coupled business and UI login, leading to better modularity.",
+        "Worked on smooth UI animation using Framer Motion, along with lazy load & functions memorization to improve loading time."
+      ]
+    },
+    {
+      "company": "Brihat Infotech",
+      "location": "remote, India",
+      "role": "Full Stack Developer Intern",
+      "date": "Aug 2024 – Nov 2024",
+      "bullets": [
+        "Designed a live session management service between mentors and clients using websockets & MERN stack.",
+        "Integrated secure payment flows and session state sync over sockets, ensuring reliability during transactions and preventing unauthorized access using webhooks."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "E-COMMERCE PLATFORM WITH AI-BASED RECOMMENDATION ENGINE",
+      "link_text": "Github",
+      "date": "June 2025",
+      "bullets": [
+        "Built a full-stack e-commerce ecosystem including a React Native mobile app, web dashboard, and Node.js backend integrated with Google OAuth and Maps APIs.",
+        "Engineered an AI-driven recommendation system using TensorFlow.js and cosine similarity to personalize product suggestions based on 50+ behavioral and contextual data points.",
+        "Enhanced user engagement with a natural-language AI assistant for order placement and support."
+      ]
+    },
+    {
+      "title": "GRIEVANCE ANALYSIS SYSTEM",
+      "link_text": "Github",
+      "date": "May 2025",
+      "bullets": [
+        "Built a LangGraph, LangChain based sentiment analysis system for user's grievances.",
+        "Implemented Rag for better LLM utilization for token efficiency, and to find similar embedded documents using cosine-similarities."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[project]
+name = "auto-resume"
+version = "0.1.0"
+description = "Resume refinement and cover email generation using LangGraph"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.2.0",
+    "langchain>=0.3.0",
+    "langchain-ollama>=0.2.0",
+    "langchain-core>=0.3.0",
+    "python-dotenv>=1.0.0",
+    "reportlab>=4.0.0",
+]
