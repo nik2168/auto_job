@@ -26,6 +26,13 @@ class Settings:
     # Resume rules
     max_bullet_1line: int = field(default_factory=lambda: int(os.getenv("MAX_BULLET_CHARS_1LINE", "120")))
     max_bullet_2line: int = field(default_factory=lambda: int(os.getenv("MAX_BULLET_CHARS_2LINE", "240")))
+    # SMTP (for send_email node; leave empty to skip sending)
+    smtp_host: str = field(default_factory=lambda: os.getenv("SMTP_HOST", ""))
+    smtp_port: int = field(default_factory=lambda: int(os.getenv("SMTP_PORT", "587")))
+    smtp_use_tls: bool = field(default_factory=lambda: os.getenv("SMTP_USE_TLS", "true").lower() == "true")
+    smtp_user: str = field(default_factory=lambda: os.getenv("SMTP_USER", ""))
+    smtp_password: str = field(default_factory=lambda: os.getenv("SMTP_PASSWORD", ""))
+    from_email: str = field(default_factory=lambda: os.getenv("FROM_EMAIL", ""))
 
 
 settings = Settings()

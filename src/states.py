@@ -23,3 +23,7 @@ class WorkflowState(TypedDict, total=False):
     output_email_path: str
     output_compare_path: str
     errors: list[str]
+    send_email: bool  # when True, after write_outputs run send_email node
+    send_email_result: str
+    send_email_recipients: list[str]
+    send_email_error: str

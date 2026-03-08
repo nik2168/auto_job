@@ -6,26 +6,13 @@ We are a growing technology company based in Australia, focused on building inno
 Development: Assist in the development and maintenance of web and mobile applications using modern technologies and programming languages.
 Code Implementation: Write clean, efficient, and scalable code for both front-end and back-end applications using technologies such as JavaScript, HTML, CSS, React, Node.js, etc.
 Collaboration: Work closely with senior developers, designers, and project managers to implement new features, enhancements, and bug fixes.
-Testing & Debugging: Test and debug applications to ensure they meet the required specifications and performance standards.
-Documentation: Contribute to the documentation of code and technical processes to ensure transparency and maintainability.
-Continuous Learning: Stay up-to-date with the latest technologies, frameworks, and best practices to improve both your skills and the development team's capabilities.
-Key Requirements:
-Experience: A minimum of [X] years of experience in software development (internships or personal projects count).
-Technical Skills: Proficiency in programming languages such as JavaScript, HTML, CSS, and frameworks like React, Angular, or Node.js.
-Problem-Solving: Strong analytical and problem-solving skills to address technical challenges.
-Version Control: Familiarity with Git for version control and working with code repositories.
-Collaboration: Ability to work effectively within a team and communicate clearly with cross-functional teams.
-Education: A degree in Computer Science, Software Engineering, or a related field, or equivalent practical experience.
-Nice-to-Haves:
-Exposure to cloud platforms such as AWS, Azure, or Google Cloud.
-Experience with UI/UX design principles.
-Familiarity with databases (SQL or NoSQL).
-Experience with automated testing or CI/CD pipelines.
-Knowledge of Agile development methodologies.
-What We Offer:
+
+
 Career Growth: Opportunities for professional development, mentorship, and career advancement.
 Collaborative Culture: A supportive, team-oriented work environment where your ideas are valued.
 Competitive Compensation: A competitive salary and benefits package.
 Learning Opportunities: Access to training programs, workshops, and conferences to help you grow in your career.
 Flexible Work: Work-from-home options and flexible work hours.
+
+send mail at mercynik21@gmail.com
 
