@@ -1,6 +1,6 @@
 """
 Stored resume content: single source of truth for the resume.
-Only 'experience' and 'projects' are refined for the job; rest stay the same.
+Only 'summary', 'achievements', and experience role names are refined for the job; rest stays the same.
 """
 
 from typing import TypedDict
@@ -24,9 +24,11 @@ class ProjectItem(TypedDict):
 class ResumeContent(TypedDict, total=False):
     name: str
     contact: dict
+    summary: str
     education: dict
     skills: list[tuple[str, str]]
     experience: list[ExperienceItem]
+    achievements: list[str]
     projects: list[ProjectItem]
 
 
@@ -40,40 +42,46 @@ DEFAULT_RESUME_CONTENT: ResumeContent = {
         "portfolio_label": "Portfolio",
         "mobile": "+91 8396810722",
     },
+    "summary": (
+        "Software Engineer with 2 years of experience building AI-powered backends, "
+        "cross-platform mobile apps, and analytics dashboards. Led state-level government "
+        "projects serving thousands of daily users, with a track record of hackathon wins "
+        "and performance awards."
+    ),
     "education": {
         "institution": "INDIRA GANDHI UNIVERSITY",
         "location": "Rewari, Haryana",
-        "degree": "Masters In Computer Applications;  CGPA: 8.9",
+        "degree": "Masters In Computer Applications;  CGPA: 8.9/10",
         "date": "June, 2024-2026",
-        "courses": "Software Engineering, Data Structures and Algorithms, Computer Networking, Software Development, Object-Oriented Programming, Database Management System, Operating System, Machine Learning, AI",
     },
     "skills": [
-        ("Languages:", " JavaScript, TypeScript, Python, C++, C, Java"),
-        ("Frontend:", " React Native, React.js, Next.js, Redux, Streamlit, HTML, CSS"),
-        ("Backend:", " Node.js, Express.js, Fast API, RESTful APIs, WebSockets"),
-        ("Technical Skills:", " Frontend Development, Backend Development, Web Optimization, Microservices"),
-        ("AI/ML (basics):", " LangChain, Langgraph, Clustering, Hugging Face, AI agents, RAG"),
-        ("DevOps & Tools:", " Docker, Git, Postman"),
+        ("Languages:", " JavaScript, TypeScript, Python, C++, Java"),
+        ("Frontend:", " React Native, React.js, Next.js, Redux, HTML, CSS, Tailwind CSS"),
+        ("Backend:", " Node.js, Express.js, FastAPI, RESTful APIs, WebSockets, MongoDB, PostgreSQL, Redis"),
+        ("AI/ML:", " LangChain, LangGraph, RAG, Ollama, Hugging Face, TensorFlow.js, AI Agents"),
+        ("DevOps & Tools:", " Docker, Git, GitHub Actions, CI/CD, Postman"),
     ],
     "experience": [
         {
             "company": "MindCres Technologies",
             "location": "hybrid, India",
-            "role": "Jr. Software Engineer - Full Stack",
-            "date": "Jul 2025 – current",
+            "role": "Software Development Engineer",
+            "date": "Jul 2025 – Present",
             "bullets": [
-                "Developing and maintaining cross-platform mobile applications using React Native for both iOS and Android.",
-                "Built a LangGraph-based FastAPI backend for review sentimental analysis using RAG & LangChain.",
+                "Led end-to-end projects, including a state-level public grievance system for Andhra Pradesh — building analytics dashboards, AI chatbots, and a performance-optimized backend handling thousands of grievances daily.",
+                "Engineered LLM-powered backends using LangGraph, LangChain, FastAPI, RAG, and Ollama — delivering chatbots, sentiment analysis pipelines, and model training workflows serving thousands of production users.",
+                "Optimized production backend performance on OLAP-heavy workloads through database indexing, fact tables, materialized views, and API response caching — while maintaining concurrent OLTP reliability and production CI/CD pipelines.",
+                "Won 1st place (116 companies) in hackathon, securing a state Government contract for the public grievance platform.",
             ],
         },
         {
             "company": "Codespark Labs",
             "location": "Delhi, India",
-            "role": "Software Development Engineer - Full Stack",
-            "date": "Jan 2025 – May2025",
+            "role": "Jr. Software Development Engineer",
+            "date": "Jan 2025 – May 2025",
             "bullets": [
-                "Eliminated complex circular dependencies caused by tightly coupled business and UI login, leading to better modularity.",
-                "Worked on smooth UI animation using Framer Motion, along with lazy load & functions memorization to improve loading time.",
+                "Resolved complex circular dependency chains between tightly coupled business logic and UI layers, improving modularity.",
+                "Improved frontend performance through memoization, lazy loading — resulting faster page load times and experience..",
             ],
         },
         {
@@ -82,29 +90,29 @@ DEFAULT_RESUME_CONTENT: ResumeContent = {
             "role": "Full Stack Developer Intern",
             "date": "Aug 2024 – Nov 2024",
             "bullets": [
-                "Designed a live session management service between mentors and clients using websockets & MERN stack.",
-                "Integrated secure payment flows and session state sync over sockets, ensuring reliability during transactions and preventing unauthorized access using webhooks.",
+                "Designed real-time session service with secure payment flows and session state sync over WebSockets using MERN stack..",
             ],
         },
     ],
+    "achievements": [
+        "Genesis Award, MindCres Technologies (Feb 2026) — Recognized for outstanding performance and project delivery.",
+        "1st Place, Inter-Company Hackathon (2025) — Won against 116 companies.",
+    ],
     "projects": [
         {
-            "title": "E-COMMERCE PLATFORM WITH AI-BASED RECOMMENDATION ENGINE",
+            "title": "SMART HOME AUTOMATION ASSISTANT",
             "link_text": "Github",
-            "date": "June 2025",
+            "date": "",
             "bullets": [
-                "Built a full-stack e-commerce ecosystem including a React Native mobile app, web dashboard, and Node.js backend integrated with Google OAuth and Maps APIs.",
-                "Engineered an AI-driven recommendation system using TensorFlow.js and cosine similarity to personalize product suggestions based on 50+ behavioral and contextual data points.",
-                "Enhanced user engagement with a natural-language AI assistant for order placement and support.",
+                "Built an IoT home automation system using ESP32, Node.js, React Native, MQTT, and WebSockets — with an NLP-based AI assistant to parse natural-language commands into real-time device control actions.",
             ],
         },
         {
-            "title": "GRIEVANCE ANALYSIS SYSTEM",
+            "title": "E-COMMERCE PLATFORM WITH AI-BASED RECOMMENDATION ENGINE",
             "link_text": "Github",
-            "date": "May 2025",
+            "date": "",
             "bullets": [
-                "Built a LangGraph, LangChain based sentiment analysis system for user's grievances.",
-                "Implemented Rag for better LLM utilization for token efficiency, and to find similar embedded documents using cosine-similarities.",
+                "Built a full-stack e-commerce ecosystem (React Native, Next.js, Node.js) with Google OAuth, Maps API, and a TensorFlow.js-powered recommendation engine personalizing suggestions based on 50+ behavioral signals.",
             ],
         },
     ],
@@ -116,39 +124,36 @@ def build_compare_content(
     refined_content: dict | None,
 ) -> dict:
     """
-    Build a diff of only changed sections (experience and projects) between
-    old and refined resume content. Each entry is included only if at least
-    one bullet differs. Returns dict with keys 'experience' and 'projects'.
+    Build a diff of refined fields: summary, achievements, and experience role names.
+    Each section is included only if something changed.
     """
-    result: dict = {"experience": [], "projects": []}
+    result: dict = {"summary": {}, "achievements": {}, "roles": []}
     if not refined_content:
         return result
 
+    # Compare summary
+    old_summary = old_content.get("summary", "")
+    new_summary = refined_content.get("summary", "")
+    if old_summary != new_summary:
+        result["summary"] = {"old": old_summary, "new": new_summary}
+
+    # Compare achievements
+    old_achievements = old_content.get("achievements") or []
+    new_achievements = refined_content.get("achievements") or []
+    if old_achievements != new_achievements:
+        result["achievements"] = {"old": old_achievements, "new": new_achievements}
+
+    # Compare experience role names
     old_exp = old_content.get("experience") or []
     new_exp = refined_content.get("experience") or []
-    for i, (old_ent, new_ent) in enumerate(zip(old_exp, new_exp)):
-        old_bullets = old_ent.get("bullets") or []
-        new_bullets = new_ent.get("bullets") or []
-        if old_bullets != new_bullets:
-            result["experience"].append({
+    for old_ent, new_ent in zip(old_exp, new_exp):
+        old_role = old_ent.get("role", "")
+        new_role = new_ent.get("role", "")
+        if old_role != new_role:
+            result["roles"].append({
                 "company": old_ent.get("company", ""),
-                "role": old_ent.get("role", ""),
-                "date": old_ent.get("date", ""),
-                "old_bullets": old_bullets,
-                "new_bullets": new_bullets,
-            })
-
-    old_proj = old_content.get("projects") or []
-    new_proj = refined_content.get("projects") or []
-    for old_ent, new_ent in zip(old_proj, new_proj):
-        old_bullets = old_ent.get("bullets") or []
-        new_bullets = new_ent.get("bullets") or []
-        if old_bullets != new_bullets:
-            result["projects"].append({
-                "title": old_ent.get("title", ""),
-                "date": old_ent.get("date", ""),
-                "old_bullets": old_bullets,
-                "new_bullets": new_bullets,
+                "old_role": old_role,
+                "new_role": new_role,
             })
 
     return result
@@ -159,6 +164,9 @@ def resume_content_to_raw_text(content: ResumeContent) -> str:
     parts = [content.get("name", "")]
     contact = content.get("contact", {})
     parts.append(f"Email: {contact.get('email', '')} | Mobile: {contact.get('mobile', '')}")
+    summary = content.get("summary", "")
+    if summary:
+        parts.append(f"Summary: {summary}")
     edu = content.get("education", {})
     parts.append(f"Education: {edu.get('institution', '')} - {edu.get('degree', '')}")
     parts.append("Experience:")
@@ -166,6 +174,11 @@ def resume_content_to_raw_text(content: ResumeContent) -> str:
         parts.append(f"  {exp.get('role', '')} at {exp.get('company', '')}")
         for b in exp.get("bullets", []):
             parts.append(f"    - {b}")
+    achievements = content.get("achievements") or []
+    if achievements:
+        parts.append("Achievements:")
+        for a in achievements:
+            parts.append(f"  - {a}")
     parts.append("Projects:")
     for proj in content.get("projects", []):
         parts.append(f"  {proj.get('title', '')}")

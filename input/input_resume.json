@@ -7,40 +7,41 @@
     "portfolio_label": "Portfolio",
     "mobile": "+91 8396810722"
   },
+  "summary": "Software Engineer with 2 years of experience building AI-powered backends, cross-platform mobile apps, and analytics dashboards. Led state-level government projects serving thousands of daily users, with a track record of hackathon wins and performance awards.",
   "education": {
     "institution": "INDIRA GANDHI UNIVERSITY",
     "location": "Rewari, Haryana",
-    "degree": "Masters In Computer Applications;  CGPA: 8.9",
-    "date": "June, 2024-2026",
-    "courses": "Software Engineering, Data Structures and Algorithms, Computer Networking, Software Development, Object-Oriented Programming, Database Management System, Operating System, Machine Learning, AI"
+    "degree": "Masters In Computer Applications;  CGPA: 8.9/10",
+    "date": "June, 2024-2026"
   },
   "skills": [
-    ["Languages:", " JavaScript, TypeScript, Python, C++, C, Java"],
-    ["Frontend:", " React Native, React.js, Next.js, Redux, Streamlit, HTML, CSS"],
-    ["Backend:", " Node.js, Express.js, Fast API, RESTful APIs, WebSockets"],
-    ["Technical Skills:", " Frontend Development, Backend Development, Web Optimization, Microservices"],
-    ["AI/ML (basics):", " LangChain, Langgraph, Clustering, Hugging Face, AI agents, RAG"],
-    ["DevOps & Tools:", " Docker, Git, Postman"]
+    ["Languages:", " JavaScript, TypeScript, Python, C++, Java"],
+    ["Frontend:", " React Native, React.js, Next.js, Redux, HTML, CSS, Tailwind CSS"],
+    ["Backend:", " Node.js, Express.js, FastAPI, RESTful APIs, WebSockets, MongoDB, PostgreSQL, Redis"],
+    ["AI/ML:", " LangChain, LangGraph, RAG, Ollama, Hugging Face, TensorFlow.js, AI Agents"],
+    ["DevOps & Tools:", " Docker, Git, GitHub Actions, CI/CD, Postman"]
   ],
   "experience": [
     {
       "company": "MindCres Technologies",
       "location": "hybrid, India",
-      "role": "Jr. Software Engineer - Full Stack",
-      "date": "Jul 2025 – current",
+      "role": "Software Development Engineer",
+      "date": "Jul 2025 – Present",
       "bullets": [
-        "Developing and maintaining cross-platform mobile applications using React Native for both iOS and Android.",
-        "Built a LangGraph-based FastAPI backend for review sentimental analysis using RAG & LangChain."
+        "Led end-to-end projects, including a state-level public grievance system for Andhra Pradesh — building analytics dashboards, AI chatbots, and a performance-optimized backend handling thousands of grievances daily.",
+        "Engineered LLM-powered backends using LangGraph, LangChain, FastAPI, RAG, and Ollama — delivering chatbots, sentiment analysis pipelines, and model training workflows serving thousands of production users.",
+        "Optimized production backend performance on OLAP-heavy workloads through database indexing, fact tables, materialized views, and API response caching — while maintaining concurrent OLTP reliability and production CI/CD pipelines.",
+        "Won 1st place (116 companies) in hackathon, securing a state Government contract for the public grievance platform."
       ]
     },
     {
       "company": "Codespark Labs",
       "location": "Delhi, India",
-      "role": "Software Development Engineer - Full Stack",
-      "date": "Jan 2025 – May2025",
+      "role": "Jr. Software Development Engineer",
+      "date": "Jan 2025 – May 2025",
       "bullets": [
-        "Eliminated complex circular dependencies caused by tightly coupled business and UI login, leading to better modularity.",
-        "Worked on smooth UI animation using Framer Motion, along with lazy load & functions memorization to improve loading time."
+        "Resolved complex circular dependency chains between tightly coupled business logic and UI layers, improving modularity.",
+        "Improved frontend performance through memoization, lazy loading — resulting faster page load times and experience.."
       ]
     },
     {
@@ -49,29 +50,29 @@
       "role": "Full Stack Developer Intern",
       "date": "Aug 2024 – Nov 2024",
       "bullets": [
-        "Designed a live session management service between mentors and clients using websockets & MERN stack.",
-        "Integrated secure payment flows and session state sync over sockets, ensuring reliability during transactions and preventing unauthorized access using webhooks."
+        "Designed real-time session service with secure payment flows and session state sync over WebSockets using MERN stack.."
       ]
     }
   ],
+  "achievements": [
+    "Genesis Award, MindCres Technologies (Feb 2026) — Recognized for outstanding performance and project delivery.",
+    "1st Place, Inter-Company Hackathon (2025) — Won against 116 companies."
+  ],
   "projects": [
     {
-      "title": "E-COMMERCE PLATFORM WITH AI-BASED RECOMMENDATION ENGINE",
+      "title": "SMART HOME AUTOMATION ASSISTANT",
       "link_text": "Github",
-      "date": "June 2025",
+      "date": "",
       "bullets": [
-        "Built a full-stack e-commerce ecosystem including a React Native mobile app, web dashboard, and Node.js backend integrated with Google OAuth and Maps APIs.",
-        "Engineered an AI-driven recommendation system using TensorFlow.js and cosine similarity to personalize product suggestions based on 50+ behavioral and contextual data points.",
-        "Enhanced user engagement with a natural-language AI assistant for order placement and support."
+        "Built an IoT home automation system using ESP32, Node.js, React Native, MQTT, and WebSockets — with an NLP-based AI assistant to parse natural-language commands into real-time device control actions."
       ]
     },
     {
-      "title": "GRIEVANCE ANALYSIS SYSTEM",
+      "title": "E-COMMERCE PLATFORM WITH AI-BASED RECOMMENDATION ENGINE",
       "link_text": "Github",
-      "date": "May 2025",
+      "date": "",
       "bullets": [
-        "Built a LangGraph, LangChain based sentiment analysis system for user's grievances.",
-        "Implemented Rag for better LLM utilization for token efficiency, and to find similar embedded documents using cosine-similarities."
+        "Built a full-stack e-commerce ecosystem (React Native, Next.js, Node.js) with Google OAuth, Maps API, and a TensorFlow.js-powered recommendation engine personalizing suggestions based on 50+ behavioral signals."
       ]
     }
   ]

@@ -1,13 +1,13 @@
-"""Node: generate proposal email from job and resume."""
+"""Node: generate proposal email — LLM-powered with static fallback."""
 
 import json
 import logging
+import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from src.lib.config import get_llm
 from src.states import EmailContent, WorkflowState
-from src.utils.resume_data import resume_content_to_raw_text
 
 logger = logging.getLogger(__name__)
 
@@ -17,45 +17,163 @@ _FALLBACK_EMAIL: EmailContent = {
     "to_placeholder": "Hiring Manager",
 }
 
+_REFERENCE_TEMPLATE = (
+    "Dear Hiring Manager,\n\n"
+    "I am writing to express my interest in the {job_title} position at {company}. "
+    "With 2 years of experience in AI-powered backends, cross-platform development, "
+    "and analytics systems — including leading state-level government projects — I am "
+    "confident in my ability to contribute meaningfully to your team.\n\n"
+    "Please find my resume attached for your review. I would welcome the opportunity "
+    "to discuss how my background aligns with your needs.\n\n"
+    "Best regards,\n"
+    "{name}\n"
+    "{email} | {mobile}"
+)
 
-def _generate_proposal_email(job_description: str, resume_text: str) -> EmailContent:
-    """Generate subject and body for a proposal email. Returns fallback on LLM or parse failure."""
-    llm = get_llm()
-    system = (
-        "You are a professional job applicant. Write a short, professional proposal email "
-        "to apply for the job. Include: brief greeting, why you're interested, 1–2 key fit points, "
-        "and a closing that mentions the attached resume. Be concise and formal."
+
+def _generate_email_via_llm(
+    job_description: str, content: dict, job_title: str, company: str
+) -> EmailContent | None:
+    """Generate email via LLM, using the static template as a style reference."""
+    name = content.get("name", "Nikhil Koshal")
+    contact = content.get("contact", {})
+    email = contact.get("email", "")
+    mobile = contact.get("mobile", "")
+    summary = content.get("summary", "")
+
+    system_prompt = (
+        "You are writing a professional job application email. "
+        "Use this template as a style/tone/length reference:\n\n"
+        f"{_REFERENCE_TEMPLATE}\n\n"
+        "Adapt the content to match the specific job description provided. "
+        "Keep it concise, formal, and limited to 1 short paragraph for the body. "
+        "Output ONLY valid JSON with these keys: subject, body, to_placeholder"
     )
-    user = (
-        f"Job description:\n{job_description[:3500]}\n\n"
-        f"Candidate resume (summary):\n{resume_text[:3000]}\n\n"
-        "Provide the email in this exact JSON format only, no other text:\n"
-        '{"subject": "...", "body": "...", "to_placeholder": "Hiring Manager"}'
+
+    user_prompt = (
+        f"Job Description:\n{job_description}\n\n"
+        f"Candidate Name: {name}\n"
+        f"Email: {email}\n"
+        f"Mobile: {mobile}\n"
+        f"Job Title: {job_title}\n"
+        f"Company: {company}\n"
+        f"Candidate Summary: {summary}\n\n"
+        "Generate the application email as JSON."
     )
+
     try:
-        response = llm.invoke([SystemMessage(content=system), HumanMessage(content=user)])
-        text = response.content if hasattr(response, "content") else str(response)
-        text = text.strip()
-        if "```" in text:
-            start = text.find("{")
-            end = text.rfind("}") + 1
-            if start >= 0 and end > start:
-                text = text[start:end]
-        email_content = json.loads(text)
-        email_content.setdefault("to_placeholder", "Hiring Manager")
-        logger.info("Email generated: subject=%s", (email_content.get("subject") or "")[:50])
-        return email_content
-    except (json.JSONDecodeError, Exception) as e:
-        logger.warning("Email generation fallback due to: %s", e)
-        return _FALLBACK_EMAIL.copy()
+        llm = get_llm()
+        response = llm.invoke([
+            SystemMessage(content=system_prompt),
+            HumanMessage(content=user_prompt),
+        ])
+        text = response.content.strip()
+        # Strip markdown code fences if present
+        if text.startswith("```"):
+            text = re.sub(r"^```(?:json)?\s*", "", text)
+            text = re.sub(r"\s*```$", "", text)
+        data = json.loads(text)
+        return {
+            "subject": data["subject"],
+            "body": data["body"],
+            "to_placeholder": data.get("to_placeholder", "Hiring Manager"),
+        }
+    except Exception as e:
+        logger.warning("LLM email generation failed: %s", e)
+        return None
+
+
+def _extract_job_info(job_description: str) -> tuple[str, str]:
+    """Extract job title and company from job description using simple heuristics."""
+    job_title = "the open position"
+    company = "your organization"
+
+    lines = [ln.strip() for ln in job_description.strip().split("\n") if ln.strip()]
+    if not lines:
+        return job_title, company
+
+    # Try first line as job title
+    first_line = lines[0]
+    # Common patterns: "Software Engineer at Google", "Role: AI Engineer", "Job Title: ..."
+    for pattern in [
+        r"(?:job\s*title|role|position)\s*[:\-–]\s*(.+)",
+        r"^(.+?)\s+(?:at|@|-|–)\s+(.+)$",
+    ]:
+        m = re.match(pattern, first_line, re.IGNORECASE)
+        if m:
+            job_title = m.group(1).strip()
+            if m.lastindex and m.lastindex >= 2:
+                company = m.group(2).strip()
+            return job_title, company
+
+    # If first line is short enough, treat it as the job title
+    if len(first_line) < 80:
+        job_title = first_line
+
+    # Try to find company from "Company:", "at <company>", or "About <company>"
+    for line in lines[1:10]:
+        for pat in [
+            r"(?:company|organization|employer)\s*[:\-–]\s*(.+)",
+            r"(?:about|join)\s+(.+?)(?:\s*[-–!.]|$)",
+        ]:
+            m = re.match(pat, line, re.IGNORECASE)
+            if m:
+                company = m.group(1).strip()
+                return job_title, company
+
+    return job_title, company
+
+
+def _build_email(job_description: str, content: dict) -> EmailContent:
+    """Build a professional static email from job description and resume content."""
+    job_title, company = _extract_job_info(job_description)
+    name = content.get("name", "Nikhil Koshal")
+    contact = content.get("contact", {})
+    email = contact.get("email", "")
+    mobile = contact.get("mobile", "")
+
+    subject = f"Application for {job_title} — {name}"
+    body = (
+        f"Dear Hiring Manager,\n\n"
+        f"I am writing to express my interest in the {job_title} position at {company}. "
+        f"With 2 years of experience in AI-powered backends, cross-platform development, "
+        f"and analytics systems — including leading state-level government projects — I am "
+        f"confident in my ability to contribute meaningfully to your team.\n\n"
+        f"Please find my resume attached for your review. I would welcome the opportunity "
+        f"to discuss how my background aligns with your needs.\n\n"
+        f"Best regards,\n"
+        f"{name}\n"
+        f"{email} | {mobile}"
+    )
+
+    return {
+        "subject": subject,
+        "body": body,
+        "to_placeholder": "Hiring Manager",
+    }
 
 
 def generate_email(state: WorkflowState) -> dict:
-    """Generate proposal email (subject + body) from job description and refined resume."""
-    logger.info("Node: generate_email — generating proposal email")
+    """Generate proposal email — try LLM first, fall back to static template."""
+    logger.info("Node: generate_email — generating professional email")
     job_description = state.get("job_description") or ""
-    refined_content = state.get("refined_resume_content") or state.get("resume_content") or {}
-    resume_text = resume_content_to_raw_text(refined_content)
+    content = state.get("refined_resume_content") or state.get("resume_content") or {}
 
-    email_content = _generate_proposal_email(job_description, resume_text)
+    job_title, company = _extract_job_info(job_description)
+
+    # Try LLM-powered generation first
+    email_content = _generate_email_via_llm(job_description, content, job_title, company)
+    if email_content:
+        logger.info("Email generated via LLM: subject=%s", email_content.get("subject", "")[:50])
+        return {"email_content": email_content}
+
+    # Fall back to static template
+    logger.info("LLM email failed, using static fallback")
+    try:
+        email_content = _build_email(job_description, content)
+        logger.info("Email generated (static): subject=%s", email_content.get("subject", "")[:50])
+    except Exception as e:
+        logger.warning("Static email also failed: %s", e)
+        email_content = _FALLBACK_EMAIL.copy()
+
     return {"email_content": email_content}

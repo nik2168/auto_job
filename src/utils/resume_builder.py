@@ -1,7 +1,10 @@
 """
-Generate resume PDF from resume content (same layout as generate_resume.py).
+Generate resume PDF from resume content.
 Uses Garamond (regular 10.5pt body, bold 11pt section headers, bold 16pt name) when available.
 Fonts: project fonts/ (or FONTS_DIR), then Liberation Serif, then Helvetica fallback.
+
+Layout order: Name → Contact → Summary → Education → Skills → Work Experience → Achievements → Projects
+Uses a running Y cursor instead of hardcoded positions.
 """
 
 import logging
@@ -29,6 +32,13 @@ BULLET_TEXT_X = 57.4
 SIZE_NAME = 16
 SIZE_HEADER = 11
 SIZE_BODY = 10.5
+LINE_HEIGHT = SIZE_BODY * 1.22
+# Space between end of section content and next section heading (increased by 50% from original 4/6)
+SECTION_END_SMALL = 4.0 * 3   # 6.0
+SECTION_END_LARGE = 6.0 * 1.5   # 9.0
+# Space within section header (heading to line, line to content) — unchanged
+SECTION_HEADER_TO_LINE = 2.5
+SECTION_LINE_TO_CONTENT = 8.0
 LINK_COLOR = HexColor("#1155CC")
 HEADING_COLOR = HexColor("#404040")
 
@@ -97,6 +107,7 @@ class ResumeBuilder:
         self.c = canvas.Canvas(filename, pagesize=letter)
         self.c.setTitle("Resume")
         self.content: ResumeContent = content or DEFAULT_RESUME_CONTENT
+        self.y = 0.0  # running Y cursor (top-down)
 
     def _draw_text(self, x: float, top: float, text: str, font: str | None = None, size: float = 10.5, color=black):
         self.c.setFont(font or FONT, size)
@@ -173,42 +184,47 @@ class ResumeBuilder:
         self.c.setFillColor(black)
         return x + w
 
+    def _draw_section_header(self, title: str) -> None:
+        """Draw a section header with underline and advance self.y."""
+        self._draw_text(LEFT, self.y, title, FONT_BOLD, SIZE_HEADER, HEADING_COLOR)
+        self.y += SIZE_HEADER + SECTION_HEADER_TO_LINE
+        self._draw_line(self.y)
+        self.y += SECTION_LINE_TO_CONTENT
+
     def build(self) -> None:
         _register_fonts()
-        c = self.c
         data = self.content
 
-        # Name (16pt bold, Y=32.4)
-        self._draw_centered_text(32.4, data.get("name", "RESUME"), FONT_BOLD, SIZE_NAME, HEADING_COLOR)
+        # === Name (16pt bold, centered) ===
+        self.y = 32.4
+        self._draw_centered_text(self.y, data.get("name", "RESUME"), FONT_BOLD, SIZE_NAME, HEADING_COLOR)
+        self.y += SIZE_NAME + 2.0
 
-        # Contact line 1 (10.5pt, Y=50.6)
+        # === Contact (single centered line): email | phone | Linkedin | Portfolio | Github: handle ===
         contact = data.get("contact", {})
-        t = 50.6
-        self._draw_text(LEFT, t, "Github: ", FONT, SIZE_BODY)
-        w1 = pdfmetrics.stringWidth("Github: ", FONT, SIZE_BODY)
-        self._draw_link(LEFT + w1, t, contact.get("github_handle", ""), SIZE_BODY)
-        email_label = "Email: "
-        email_addr = contact.get("email", "")
-        email_w = pdfmetrics.stringWidth(email_label + email_addr, FONT, SIZE_BODY)
-        email_x = PAGE_RIGHT - email_w
-        self._draw_text(email_x, t, email_label, FONT, SIZE_BODY)
-        self._draw_link(email_x + pdfmetrics.stringWidth(email_label, FONT, SIZE_BODY), t, email_addr, SIZE_BODY)
+        contact_line = (
+            f"{contact.get('email', '')} | {contact.get('mobile', '')} | "
+            f"{contact.get('linkedin_label', 'Linkedin')} | "
+            f"{contact.get('portfolio_label', 'Portfolio')} | "
+            f"Github: {contact.get('github_handle', '')}"
+        )
+        self._draw_centered_text(self.y, contact_line, FONT, SIZE_BODY, LINK_COLOR)
+        self.y += SIZE_BODY + SECTION_END_LARGE
 
-        # Contact line 2 (10.5pt, Y=63.4)
-        t = 63.4
-        nx = self._draw_link(LEFT, t, contact.get("linkedin_label", "Linkedin"), SIZE_BODY)
-        self._draw_text(nx + 2, t, " | ", FONT, SIZE_BODY)
-        nx2 = nx + 2 + pdfmetrics.stringWidth(" | ", FONT, SIZE_BODY)
-        self._draw_link(nx2, t, contact.get("portfolio_label", "Portfolio"), SIZE_BODY)
-        self._draw_right_text(t, "Mobile: " + contact.get("mobile", ""), FONT, SIZE_BODY)
+        # === Summary ===
+        self._draw_section_header("SUMMARY")
+        summary = data.get("summary", "")
+        if summary:
+            self.y = self._draw_wrapped(LEFT, self.y, summary, FONT, SIZE_BODY, PAGE_RIGHT)
+            self.y += SECTION_END_SMALL
 
-        # Education (header 11pt, line at 110.5; body 10.5pt)
+        # === Education ===
+        self._draw_section_header("EDUCATION")
         edu = data.get("education", {})
-        self._draw_text(LEFT, 98.8, "EDUCATION", FONT_BOLD, SIZE_HEADER, HEADING_COLOR)
-        self._draw_line(112.5)
-        self._draw_two_col(120.4, edu.get("institution", ""), edu.get("location", ""), size=SIZE_BODY, left_color=HEADING_COLOR)
+        self._draw_two_col(self.y, edu.get("institution", ""), edu.get("location", ""), size=SIZE_BODY, left_color=HEADING_COLOR)
+        self.y += LINE_HEIGHT
         self._draw_two_col(
-            133.1,
+            self.y,
             edu.get("degree", ""),
             edu.get("date", ""),
             FONT,
@@ -216,56 +232,59 @@ class ResumeBuilder:
             SIZE_BODY,
             left_color=HEADING_COLOR,
         )
-        t = 158.6
-        self._draw_text(LEFT, t, "Courses:", FONT_BOLD, SIZE_BODY)
-        lw = pdfmetrics.stringWidth("Courses: ", FONT_BOLD, SIZE_BODY)
-        self._draw_wrapped(LEFT + lw, t, edu.get("courses", ""), FONT, SIZE_BODY, PAGE_RIGHT)
+        self.y += LINE_HEIGHT + SECTION_END_LARGE
 
-        # Skills (header 11pt, line at 221.5; rows 10.5pt)
-        self._draw_text(LEFT, 209.8, "SKILLS SUMMARY", FONT_BOLD, SIZE_HEADER, HEADING_COLOR)
-        self._draw_line(223.5)
-        y_skills = [231.4, 244.1, 256.9, 269.6, 282.4, 295.1]
-        for i, (label, value) in enumerate(data.get("skills", [])[:6]):
-            st = y_skills[i] if i < len(y_skills) else y_skills[-1] + (i - 5) * 12.7
-            self._draw_text(LEFT, st, label, FONT_BOLD, SIZE_BODY)
+        # === Skills ===
+        self._draw_section_header("SKILLS")
+        for label, value in data.get("skills", []):
+            self._draw_text(LEFT, self.y, label, FONT_BOLD, SIZE_BODY)
             lw = pdfmetrics.stringWidth(label, FONT_BOLD, SIZE_BODY)
-            self._draw_text(LEFT + lw, st, value, FONT, SIZE_BODY)
+            self._draw_text(LEFT + lw, self.y, value, FONT, SIZE_BODY)
+            self.y += LINE_HEIGHT
+        self.y += SECTION_END_SMALL
 
-        # Work experience (header 11pt, line at 345.5; body 10.5pt)
-        self._draw_text(LEFT, 333.5, "WORK EXPERIENCE", FONT_BOLD, SIZE_HEADER, HEADING_COLOR)
-        self._draw_line(347.5)
-        y_base = 355.1
+        # === Work Experience ===
+        self._draw_section_header("WORK EXPERIENCE")
         for exp in data.get("experience", []):
-            self._draw_two_col(y_base, exp.get("company", ""), exp.get("location", ""), size=SIZE_BODY, left_color=HEADING_COLOR)
+            self._draw_two_col(self.y, exp.get("company", ""), exp.get("location", ""), size=SIZE_BODY, left_color=HEADING_COLOR)
+            self.y += LINE_HEIGHT
             self._draw_two_col(
-                y_base + 12.7,
+                self.y,
                 exp.get("role", ""),
                 exp.get("date", ""),
                 FONT,
                 FONT,
                 SIZE_BODY,
             )
-            top = y_base + 25.5
+            self.y += LINE_HEIGHT
             for bullet in exp.get("bullets", []):
-                top = self._draw_bullet_text(top, bullet, size=SIZE_BODY) + 0.2
-            y_base = top + 12.0
+                self.y = self._draw_bullet_text(self.y, bullet, size=SIZE_BODY) + 0.2
+            self.y += SECTION_END_LARGE
 
-        # Projects (header 11pt, line at 584.5; body 10.5pt)
-        self._draw_text(LEFT, 572.0, "PROJECTS", FONT_BOLD, SIZE_HEADER, HEADING_COLOR)
-        self._draw_line(586.5)
-        y_proj = 593.6
+        # === Achievements ===
+        achievements = data.get("achievements") or []
+        if achievements:
+            self._draw_section_header("ACHIEVEMENTS")
+            for achievement in achievements:
+                self.y = self._draw_bullet_text(self.y, achievement, size=SIZE_BODY) + 0.2
+            self.y += SECTION_END_LARGE
+
+        # === Projects ===
+        self._draw_section_header("PROJECTS")
         for proj in data.get("projects", []):
             proj_title = proj.get("title", "") + "  | "
-            self._draw_text(LEFT, y_proj, proj_title, FONT_BOLD, SIZE_BODY)
+            self._draw_text(LEFT, self.y, proj_title, FONT_BOLD, SIZE_BODY)
             pw = pdfmetrics.stringWidth(proj_title, FONT_BOLD, SIZE_BODY)
-            self._draw_link(LEFT + pw, y_proj, proj.get("link_text", "Github"), SIZE_BODY)
-            self._draw_right_text(y_proj, proj.get("date", ""), FONT_BOLD, SIZE_BODY)
-            y_proj += 12.8
+            self._draw_link(LEFT + pw, self.y, proj.get("link_text", "Github"), SIZE_BODY)
+            date = proj.get("date", "")
+            if date:
+                self._draw_right_text(self.y, date, FONT_BOLD, SIZE_BODY)
+            self.y += LINE_HEIGHT
             for bullet in proj.get("bullets", []):
-                y_proj = self._draw_bullet_text(y_proj, bullet, size=SIZE_BODY) + 0.2
-            y_proj += 12.0
+                self.y = self._draw_bullet_text(self.y, bullet, size=SIZE_BODY) + 0.2
+            self.y += SECTION_END_LARGE
 
-        c.save()
+        self.c.save()
         logger.info("Resume PDF built: %s", self.filename)
 
 
