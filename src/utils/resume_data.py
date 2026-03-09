@@ -43,10 +43,10 @@ DEFAULT_RESUME_CONTENT: ResumeContent = {
         "mobile": "+91 8396810722",
     },
     "summary": (
-        "Software Engineer with 2 years of experience building AI-powered backends, "
-        "cross-platform mobile apps, and analytics dashboards. Led state-level government "
-        "projects serving thousands of daily users, with a track record of hackathon wins "
-        "and performance awards."
+        "Software Engineer with 2 years of experience building AI-powered products — from "
+        "LLM-driven chatbots and recommendation engines to real-time analytics dashboards and "
+        "cross-platform mobile apps. Led state-level government projects serving thousands of "
+        "daily users, with a track record of hackathon wins and performance awards."
     ),
     "education": {
         "institution": "INDIRA GANDHI UNIVERSITY",
@@ -65,7 +65,7 @@ DEFAULT_RESUME_CONTENT: ResumeContent = {
         {
             "company": "MindCres Technologies",
             "location": "hybrid, India",
-            "role": "Software Development Engineer",
+            "role": "Software Engineer – AI/Full Stack",
             "date": "Jul 2025 – Present",
             "bullets": [
                 "Led end-to-end projects, including a state-level public grievance system for Andhra Pradesh — building analytics dashboards, AI chatbots, and a performance-optimized backend handling thousands of grievances daily.",
@@ -96,7 +96,7 @@ DEFAULT_RESUME_CONTENT: ResumeContent = {
     ],
     "achievements": [
         "Genesis Award, MindCres Technologies (Feb 2026) — Recognized for outstanding performance and project delivery.",
-        "1st Place, Inter-Company Hackathon (2025) — Won against 116 companies.",
+        "1st Place, Inter-Company Hackathon (Dec 2025) — Won against 116 companies.",
     ],
     "projects": [
         {
