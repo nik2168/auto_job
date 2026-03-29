@@ -1,13 +1,18 @@
 """
-Generate resume PDF from resume content.
+Standalone resume PDF generator.
 Uses Garamond (regular 10.5pt body, bold 11pt section headers, bold 16pt name) when available.
 Fonts: project fonts/ (or FONTS_DIR), then Liberation Serif, then Helvetica fallback.
 
-Layout order: Name → Contact → Summary → Education → Skills → Work Experience → Achievements → Projects
+Layout order: Name -> Contact -> Summary -> Education -> Skills -> Work Experience -> Achievements -> Projects
 Uses a running Y cursor instead of hardcoded positions.
+
+Usage:
+    python resume_generator/generator.py
+    python -m resume_generator.generator
 """
 
 import logging
+import os
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor, black
@@ -16,8 +21,7 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-from src.lib.config import settings
-from src.utils.resume_data import DEFAULT_RESUME_CONTENT, ResumeContent
+from resume_generator.resume_content import DEFAULT_RESUME_CONTENT, ResumeContent
 
 logger = logging.getLogger(__name__)
 
@@ -33,10 +37,10 @@ SIZE_NAME = 16
 SIZE_HEADER = 11
 SIZE_BODY = 10.5
 LINE_HEIGHT = SIZE_BODY * 1.22
-# Space between end of section content and next section heading (increased by 50% from original 4/6)
-SECTION_END_SMALL = 4.0 * 3   # 6.0
+# Space between end of section content and next section heading
+SECTION_END_SMALL = 4.0 * 3   # 12.0
 SECTION_END_LARGE = 6.0 * 1.5   # 9.0
-# Space within section header (heading to line, line to content) — unchanged
+# Space within section header (heading to line, line to content)
 SECTION_HEADER_TO_LINE = 2.5
 SECTION_LINE_TO_CONTENT = 8.0
 LINK_COLOR = HexColor("#1155CC")
@@ -46,6 +50,9 @@ HEADING_COLOR = HexColor("#404040")
 FONT = "Helvetica"
 FONT_BOLD = "Helvetica-Bold"
 FONT_ITALIC = "Helvetica-Oblique"
+
+_ROOT = Path(__file__).resolve().parent.parent
+_DEFAULT_FONTS_DIR = _ROOT / "src" / "lib"
 
 
 def _find_font_paths(base_dir: Path) -> tuple[Path | None, Path | None, Path | None]:
@@ -63,10 +70,10 @@ def _find_font_paths(base_dir: Path) -> tuple[Path | None, Path | None, Path | N
     return None, None, None
 
 
-def _register_fonts() -> None:
+def _register_fonts(fonts_dir: Path | None = None) -> None:
     """Register Garamond from fonts_dir, then Liberation Serif, else Helvetica."""
     global FONT, FONT_BOLD, FONT_ITALIC
-    base = settings.fonts_dir
+    base = fonts_dir or _DEFAULT_FONTS_DIR
     reg, bld, it = _find_font_paths(base)
     if reg is not None and bld is not None and it is not None:
         try:
@@ -288,7 +295,14 @@ class ResumeBuilder:
         logger.info("Resume PDF built: %s", self.filename)
 
 
-def build_resume_pdf(output_path: str | Path, content: ResumeContent) -> None:
+def build_resume_pdf(output_path: str | Path, content: ResumeContent | None = None) -> None:
     """Build resume PDF from content dict."""
     builder = ResumeBuilder(str(output_path), content)
     builder.build()
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    output_path = Path(__file__).resolve().parent / "output_resume.pdf"
+    build_resume_pdf(output_path)
+    print(f"Resume PDF generated: {output_path}")

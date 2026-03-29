@@ -17,48 +17,73 @@ _FALLBACK_EMAIL: EmailContent = {
     "to_placeholder": "Hiring Manager",
 }
 
-_REFERENCE_TEMPLATE = (
-    "Dear Hiring Manager,\n\n"
-    "I am writing to express my interest in the {job_title} position at {company}. "
-    "With 2 years of experience in AI-powered backends, cross-platform development, "
-    "and analytics systems — including leading state-level government projects — I am "
-    "confident in my ability to contribute meaningfully to your team.\n\n"
-    "Please find my resume attached for your review. I would welcome the opportunity "
-    "to discuss how my background aligns with your needs.\n\n"
-    "Best regards,\n"
-    "{name}\n"
-    "{email} | {mobile}"
-)
+def _format_resume_for_llm(content: dict) -> str:
+    """Format full resume content as text for the LLM."""
+    parts = []
+    parts.append(f"Name: {content.get('name', '')}")
+    contact = content.get("contact", {})
+    parts.append(f"Contact: {contact.get('email', '')} | {contact.get('mobile', '')}")
+    summary = content.get("summary", "")
+    if summary:
+        parts.append(f"Summary: {summary}")
+    edu = content.get("education", {})
+    if edu:
+        parts.append(
+            f"Education: {edu.get('institution', '')} — {edu.get('degree', '')} ({edu.get('date', '')})"
+        )
+    skills = content.get("skills", [])
+    if skills:
+        parts.append("Skills:")
+        for label, value in skills:
+            parts.append(f"  {label} {value}")
+    experience = content.get("experience", [])
+    if experience:
+        parts.append("Experience:")
+        for exp in experience:
+            parts.append(f"  {exp.get('role', '')} at {exp.get('company', '')} ({exp.get('date', '')})")
+            for b in exp.get("bullets", []):
+                parts.append(f"    - {b}")
+    achievements = content.get("achievements") or []
+    if achievements:
+        parts.append("Achievements:")
+        for a in achievements:
+            parts.append(f"  - {a}")
+    projects = content.get("projects", [])
+    if projects:
+        parts.append("Projects:")
+        for p in projects:
+            parts.append(f"  {p.get('title', '')}")
+            for b in p.get("bullets", []):
+                parts.append(f"    - {b}")
+    return "\n".join(parts)
 
 
 def _generate_email_via_llm(
     job_description: str, content: dict, job_title: str, company: str
 ) -> EmailContent | None:
-    """Generate email via LLM, using the static template as a style reference."""
+    """Generate email via LLM from job requirements and resume; no fixed template."""
     name = content.get("name", "Nikhil Koshal")
     contact = content.get("contact", {})
     email = contact.get("email", "")
     mobile = contact.get("mobile", "")
-    summary = content.get("summary", "")
+    resume_text = _format_resume_for_llm(content)
 
     system_prompt = (
         "You are writing a professional job application email. "
-        "Use this template as a style/tone/length reference:\n\n"
-        f"{_REFERENCE_TEMPLATE}\n\n"
-        "Adapt the content to match the specific job description provided. "
-        "Keep it concise, formal, and limited to 1 short paragraph for the body. "
-        "Output ONLY valid JSON with these keys: subject, body, to_placeholder"
+        "Generate the email specific to the job description and skills from resume. "
+        "Use Hello Sir / Mam  based on the recruiter's gender, in starting of body of email. "
+        "Highlight relevant skills, experience, achievements, and projects from the resume that match "
+        "the job requirements. Keep the body concise (maximum 120 words divided into 2-3 short paragraphs), formal, and specific and simple. "
+        "End the body with a sign-off that includes the candidate's name and contact (email | mobile). "
+        "Attach the candidate's resume PDF to the email -> mention that resume is attached for your reference. "
+        "Output ONLY valid JSON with these keys: subject, body, to_placeholder (e.g. Hello Sir / Mam or recruiter name)."
     )
 
     user_prompt = (
-        f"Job Description:\n{job_description}\n\n"
-        f"Candidate Name: {name}\n"
-        f"Email: {email}\n"
-        f"Mobile: {mobile}\n"
-        f"Job Title: {job_title}\n"
-        f"Company: {company}\n"
-        f"Candidate Summary: {summary}\n\n"
-        "Generate the application email as JSON."
+        f"Job description:\n{job_description}\n\n"
+        f"Extracted role: {job_title} at {company}\n\n"
+        f"Candidate resume:\n{resume_text}\n\n"
+        "Generate the application email as JSON (subject, body, to_placeholder)."
     )
 
     try:
@@ -157,7 +182,7 @@ def generate_email(state: WorkflowState) -> dict:
     """Generate proposal email — try LLM first, fall back to static template."""
     logger.info("Node: generate_email — generating professional email")
     job_description = state.get("job_description") or ""
-    content = state.get("refined_resume_content") or state.get("resume_content") or {}
+    content = state.get("resume_content") or {}
 
     job_title, company = _extract_job_info(job_description)
 

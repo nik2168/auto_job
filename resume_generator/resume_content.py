@@ -1,6 +1,6 @@
 """
-Stored resume content: single source of truth for the resume.
-Only 'summary', 'achievements', and experience role names are refined for the job; rest stays the same.
+Resume content data for standalone PDF generation.
+Contains the resume data dict and ResumeContent TypedDict.
 """
 
 from typing import TypedDict
@@ -32,7 +32,6 @@ class ResumeContent(TypedDict, total=False):
     projects: list[ProjectItem]
 
 
-# Default stored resume content (from generate_resume.py). Update this or load from input/input_resume.json.
 DEFAULT_RESUME_CONTENT: ResumeContent = {
     "name": "NIKHIL KOSHAL",
     "contact": {
@@ -117,71 +116,3 @@ DEFAULT_RESUME_CONTENT: ResumeContent = {
         },
     ],
 }
-
-
-def build_compare_content(
-    old_content: dict,
-    refined_content: dict | None,
-) -> dict:
-    """
-    Build a diff of refined fields: summary, achievements, and experience role names.
-    Each section is included only if something changed.
-    """
-    result: dict = {"summary": {}, "achievements": {}, "roles": []}
-    if not refined_content:
-        return result
-
-    # Compare summary
-    old_summary = old_content.get("summary", "")
-    new_summary = refined_content.get("summary", "")
-    if old_summary != new_summary:
-        result["summary"] = {"old": old_summary, "new": new_summary}
-
-    # Compare achievements
-    old_achievements = old_content.get("achievements") or []
-    new_achievements = refined_content.get("achievements") or []
-    if old_achievements != new_achievements:
-        result["achievements"] = {"old": old_achievements, "new": new_achievements}
-
-    # Compare experience role names
-    old_exp = old_content.get("experience") or []
-    new_exp = refined_content.get("experience") or []
-    for old_ent, new_ent in zip(old_exp, new_exp):
-        old_role = old_ent.get("role", "")
-        new_role = new_ent.get("role", "")
-        if old_role != new_role:
-            result["roles"].append({
-                "company": old_ent.get("company", ""),
-                "old_role": old_role,
-                "new_role": new_role,
-            })
-
-    return result
-
-
-def resume_content_to_raw_text(content: ResumeContent) -> str:
-    """Build plain text summary from resume content (for email)."""
-    parts = [content.get("name", "")]
-    contact = content.get("contact", {})
-    parts.append(f"Email: {contact.get('email', '')} | Mobile: {contact.get('mobile', '')}")
-    summary = content.get("summary", "")
-    if summary:
-        parts.append(f"Summary: {summary}")
-    edu = content.get("education", {})
-    parts.append(f"Education: {edu.get('institution', '')} - {edu.get('degree', '')}")
-    parts.append("Experience:")
-    for exp in content.get("experience", []):
-        parts.append(f"  {exp.get('role', '')} at {exp.get('company', '')}")
-        for b in exp.get("bullets", []):
-            parts.append(f"    - {b}")
-    achievements = content.get("achievements") or []
-    if achievements:
-        parts.append("Achievements:")
-        for a in achievements:
-            parts.append(f"  - {a}")
-    parts.append("Projects:")
-    for proj in content.get("projects", []):
-        parts.append(f"  {proj.get('title', '')}")
-        for b in proj.get("bullets", []):
-            parts.append(f"    - {b}")
-    return "\n".join(parts)

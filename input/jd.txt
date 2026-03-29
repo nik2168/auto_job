@@ -1,0 +1,40 @@
+🚀 We Are Hiring: Senior AI Engineer (4–6 Years) — Chennai 
+
+Join iTech India — Where Innovation Meets Impact
+We build custom Web & Mobile applications, AI/ML solutions, and API‑first SaaS products for global clients across Logistics, HR, Legal, Healthcare, Education, BFSI, Engineering, and more.
+
+ What You’ll Do
+
+▪️ Own the end-to-end lifecycle of AI features — solution design, development, deployment & monitoring
+▪️ Build LLM/RAG solutions using vector databases (pgvector, FAISS, Chroma, OpenSearch)
+▪️ Develop Document AI pipelines for OCR, entity extraction, classification & table understanding
+▪️ Deploy scalable AI APIs/microservices on cloud and on-prem using Python, Docker & CI/CD
+▪️ Collaborate with client stakeholders for requirement gathering, reviews & solution presentations
+▪️ Lead 2–3 AI projects and mentor junior ML engineers
+
+Must-Have Skills
+
+🔹 5–6 years total experience; 3+ years in AI/ML/DL/NLP in production
+🔹 Strong Python, data structures, algorithms & clean coding
+🔹 Hands-on with LLMs, NLP, RAG, classification, NER, summarization,   document understanding
+🔹 Experience with PyTorch / TensorFlow / Hugging Face / LangChain /   LlamaIndex / spaCy
+🔹 Built & deployed RESTful ML APIs
+🔹 Experience with Docker, CI/CD, AWS or GCP
+🔹 Strong SQL (PostgreSQL/MySQL)
+🔹 Knowledge of MLOps — monitoring, logging, versioning, rollback, performance & cost tuning
+🔹 Excellent communication skills & comfort interacting with international clients
+
+Good-to-Have
+▪ Experience in Logistics, Legal, HR, Healthcare, BFSI, Education, Engineering
+▪ Vision Transformers / Advanced Document CV
+▪ MLflow / DVC / Weights & Biases
+▪ Security & compliance: SOC2, GDPR, HIPAA, PCI‑DSS
+▪ On‑prem / VPC‑isolated deployments
+▪ Knowledge of Go / Rust / C++ / Scala (optional)
+
+🗓️ Work Mode: Monday–Friday (WFO)
+
+Interested? Apply Now!
+Send your resume to sindhu.g@itechindia.co or DM us directly
+
+#hiring #AIJobs #SeniorAIEngineer #MachineLearning #DeepLearning #NLP #LLM #RAG #DocumentAI #OCR #PythonJobs #ChennaiJobs #TechJobs #iTech #ArtificialIntelligence #DataScience #MLops #HuggingFace #LangChain #ModelDeployment #Careers #NowHiring #JobOpening #HiringAlert

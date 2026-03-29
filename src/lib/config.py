@@ -23,6 +23,7 @@ class Settings:
     # Files
     job_description_filename: str = field(default_factory=lambda: os.getenv("JOB_DESCRIPTION_FILENAME", "job_description.txt"))
     resume_content_filename: str = field(default_factory=lambda: os.getenv("RESUME_CONTENT_FILENAME", "input_resume.json"))
+    resume_pdf_path: str = field(default_factory=lambda: os.getenv("RESUME_PDF_PATH", "input/resume.pdf"))
     # Resume rules
     max_bullet_1line: int = field(default_factory=lambda: int(os.getenv("MAX_BULLET_CHARS_1LINE", "120")))
     max_bullet_2line: int = field(default_factory=lambda: int(os.getenv("MAX_BULLET_CHARS_2LINE", "240")))
