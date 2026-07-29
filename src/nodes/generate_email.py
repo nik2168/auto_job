@@ -17,12 +17,87 @@ _FALLBACK_EMAIL: EmailContent = {
     "to_placeholder": "Hiring Manager",
 }
 
+
+def _contact_links_block(content: dict) -> str:
+    """Format LinkedIn, GitHub, and portfolio links for email body."""
+    contact = content.get("contact", {})
+    linkedin = contact.get("linkedin_url", "")
+    github = contact.get("github_url") or (
+        f"https://github.com/{contact['github_handle']}" if contact.get("github_handle") else ""
+    )
+    portfolio = contact.get("portfolio_url", "")
+
+    lines: list[str] = []
+    if linkedin:
+        lines.extend(["LinkedIn -", linkedin, ""])
+    if github:
+        lines.extend(["My Projects Github link -", github, ""])
+    if portfolio:
+        lines.extend(["Portfolio Website -", portfolio])
+    return "\n".join(lines).strip()
+
+
+def _append_contact_links(body: str, content: dict) -> str:
+    """Append contact links to email body if not already present."""
+    block = _contact_links_block(content)
+    if not block:
+        return body
+
+    body = body.rstrip()
+    for url in (content.get("contact", {}).get("linkedin_url", ""), content.get("contact", {}).get("github_url", ""), content.get("contact", {}).get("portfolio_url", "")):
+        if url and url in body:
+            return body
+    return f"{body}\n\n{block}"
+
+
 def _format_resume_for_llm(content: dict) -> str:
-    """Format full resume content as text for the LLM."""
+    """Format full resume content as text for the LLM (sections schema)."""
     parts = []
     parts.append(f"Name: {content.get('name', '')}")
     contact = content.get("contact", {})
     parts.append(f"Contact: {contact.get('email', '')} | {contact.get('mobile', '')}")
+    links = _contact_links_block(content)
+    if links:
+        parts.append(f"Links:\n{links}")
+
+    sections = content.get("sections")
+    if sections:
+        for section in sections:
+            title = section.get("title") or section.get("type", "Section")
+            items = section.get("items") or []
+            sec_type = section.get("type", "bullets")
+            parts.append(f"{title}:")
+            if sec_type == "experience":
+                for exp in items:
+                    parts.append(
+                        f"  {exp.get('role', '')} at {exp.get('company', '')} ({exp.get('date', '')})"
+                    )
+                    for b in exp.get("bullets", []):
+                        parts.append(f"    - {str(b).replace('**', '')}")
+            elif sec_type == "education":
+                for edu in items:
+                    parts.append(
+                        f"  {edu.get('institution', '')} — {edu.get('degree', '')} ({edu.get('date', '')})"
+                    )
+                    if edu.get("course_work"):
+                        parts.append(f"    Course Work: {edu['course_work']}")
+            elif sec_type == "skills":
+                for row in items:
+                    if isinstance(row, (list, tuple)) and len(row) >= 2:
+                        parts.append(f"  {row[0]}{row[1]}")
+                    else:
+                        parts.append(f"  {row}")
+            elif sec_type == "projects":
+                for p in items:
+                    parts.append(f"  {p.get('title', '')}")
+                    for b in p.get("bullets", []):
+                        parts.append(f"    - {str(b).replace('**', '')}")
+            else:
+                for a in items:
+                    parts.append(f"  - {str(a).replace('**', '')}")
+        return "\n".join(parts)
+
+    # Legacy flat schema fallback
     summary = content.get("summary", "")
     if summary:
         parts.append(f"Summary: {summary}")
@@ -42,19 +117,19 @@ def _format_resume_for_llm(content: dict) -> str:
         for exp in experience:
             parts.append(f"  {exp.get('role', '')} at {exp.get('company', '')} ({exp.get('date', '')})")
             for b in exp.get("bullets", []):
-                parts.append(f"    - {b}")
+                parts.append(f"    - {str(b).replace('**', '')}")
     achievements = content.get("achievements") or []
     if achievements:
         parts.append("Achievements:")
         for a in achievements:
-            parts.append(f"  - {a}")
+            parts.append(f"  - {str(a).replace('**', '')}")
     projects = content.get("projects", [])
     if projects:
         parts.append("Projects:")
         for p in projects:
             parts.append(f"  {p.get('title', '')}")
             for b in p.get("bullets", []):
-                parts.append(f"    - {b}")
+                parts.append(f"    - {str(b).replace('**', '')}")
     return "\n".join(parts)
 
 
@@ -70,10 +145,11 @@ def _generate_email_via_llm(
 
     system_prompt = (
         "You are writing a professional job application email. "
-        "Generate the email specific to the job description and skills from resume. "
-        "Use Hello Sir / Mam  based on the recruiter's gender, in starting of body of email. "
+        "Generate the email specific to the job description and skills from resume. don't use exicited keyword, write in simple and formal language. "
+        "Use proper grammar and punctuation, define name, years of experience, skills & tech stack in only 2-3 lines strictly."
+        "Use Hello Sir or Mam based on the recruiter's gender via mail id of recruiter, in starting of body of email. "
         "Highlight relevant skills, experience, achievements, and projects from the resume that match "
-        "the job requirements. Keep the body concise (maximum 120 words divided into 2-3 short paragraphs), formal, and specific and simple. "
+        "Before the sign-off, include the candidate's LinkedIn, GitHub, and Portfolio links exactly as provided. "
         "End the body with a sign-off that includes the candidate's name and contact (email | mobile). "
         "Attach the candidate's resume PDF to the email -> mention that resume is attached for your reference. "
         "Output ONLY valid JSON with these keys: subject, body, to_placeholder (e.g. Hello Sir / Mam or recruiter name)."
@@ -100,7 +176,7 @@ def _generate_email_via_llm(
         data = json.loads(text)
         return {
             "subject": data["subject"],
-            "body": data["body"],
+            "body": _append_contact_links(data["body"], content),
             "to_placeholder": data.get("to_placeholder", "Hiring Manager"),
         }
     except Exception as e:
@@ -173,7 +249,7 @@ def _build_email(job_description: str, content: dict) -> EmailContent:
 
     return {
         "subject": subject,
-        "body": body,
+        "body": _append_contact_links(body, content),
         "to_placeholder": "Hiring Manager",
     }
 
@@ -200,5 +276,6 @@ def generate_email(state: WorkflowState) -> dict:
     except Exception as e:
         logger.warning("Static email also failed: %s", e)
         email_content = _FALLBACK_EMAIL.copy()
+        email_content["body"] = _append_contact_links(email_content["body"], content)
 
     return {"email_content": email_content}

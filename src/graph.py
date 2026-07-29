@@ -9,11 +9,10 @@ Node connection diagram (per JD):
   | generate_email  | --> | write_outputs | --> yes ---------->| send_email |--> END
   +-----------------+     +---------------+     no --> END      +------------+
 
-run_workflow() loads input_resume.json once, globs input/*.txt, then
-invokes the 3-node graph once per JD file.
+run_workflow() loads input_resume.json once, optionally splits input/jd.txt
+into jd_*.txt via LLM, globs input/jd_*.txt, then invokes the 3-node graph once per JD file.
 """
 
-import glob
 import json
 import logging
 import re
@@ -25,6 +24,7 @@ from langgraph.graph import END, StateGraph
 from src.nodes import generate_email, send_email, write_outputs
 from src.nodes.generate_email import _extract_job_info
 from src.nodes.send_email import _extract_emails
+from src.nodes.split_jds import clear_master_jd, delete_split_jd, split_master_jd_if_present
 from src.lib.config import settings
 from src.states import WorkflowState
 
@@ -71,6 +71,10 @@ def build_graph():
     return graph.compile()
 
 
+def _email_was_sent(result: dict) -> bool:
+    return result.get("send_email_result") == "sent"
+
+
 def _review_and_maybe_send(result: dict, jd_name: str) -> None:
     """Show email review in terminal and prompt 1=Send, 2=Reject; send only if user approves."""
     email_content = result.get("email_content") or {}
@@ -99,7 +103,7 @@ def _review_and_maybe_send(result: dict, jd_name: str) -> None:
     while True:
         choice = input("1. Send  2. Reject  [1/2]: ").strip()
         if choice == "1":
-            send_email(result)
+            result.update(send_email(result))
             break
         if choice == "2":
             logger.info("Rejected sending for %s", jd_name)
@@ -121,17 +125,19 @@ def run_workflow(send_email_flag: bool = False, email_check_mode: bool = False) 
         resume_content = json.load(f)
     logger.info("Loaded resume from %s", resume_path)
 
-    # Glob all .txt JD files
-    jd_pattern = str(settings.input_dir / "*.txt")
-    jd_files = sorted(glob.glob(jd_pattern))
+    split_master_jd_if_present()
+
+    # Glob split JD files (master jd.txt is never processed directly)
+    jd_files = sorted(str(p) for p in settings.input_dir.glob("jd_*.txt"))
     if not jd_files:
-        logger.error("No .txt job description files found in %s", settings.input_dir)
+        logger.error("No jd_*.txt job description files found in %s", settings.input_dir)
         return []
 
     logger.info("Found %d job description file(s): %s", len(jd_files), [Path(f).name for f in jd_files])
 
     app = build_graph()
     results = []
+    emails_sent_count = 0
     # In check mode we never auto-send; we prompt after each JD
     use_send_flag = send_email_flag and not email_check_mode
 
@@ -162,11 +168,19 @@ def run_workflow(send_email_flag: bool = False, email_check_mode: bool = False) 
         if email_check_mode:
             _review_and_maybe_send(result, jd_path.name)
 
+        if _email_was_sent(result):
+            delete_split_jd(jd_path)
+            emails_sent_count += 1
+
         logger.info(
             "Completed: %s -> output_email_path=%s",
             jd_path.name,
             result.get("output_email_path"),
         )
+
+    remaining_splits = list(settings.input_dir.glob("jd_*.txt"))
+    if emails_sent_count and not remaining_splits:
+        clear_master_jd()
 
     # Summary
     logger.info("=" * 60)

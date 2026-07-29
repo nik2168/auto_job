@@ -21,7 +21,7 @@ class Settings:
     output_dir: Path = field(default_factory=lambda: _ROOT / os.getenv("OUTPUT_DIR", "output"))
     fonts_dir: Path = field(default_factory=lambda: _ROOT / os.getenv("FONTS_DIR", "src/lib"))
     # Files
-    job_description_filename: str = field(default_factory=lambda: os.getenv("JOB_DESCRIPTION_FILENAME", "job_description.txt"))
+    job_description_filename: str = field(default_factory=lambda: os.getenv("JOB_DESCRIPTION_FILENAME", "jd.txt"))
     resume_content_filename: str = field(default_factory=lambda: os.getenv("RESUME_CONTENT_FILENAME", "input_resume.json"))
     resume_pdf_path: str = field(default_factory=lambda: os.getenv("RESUME_PDF_PATH", "input/resume.pdf"))
     # Resume rules
