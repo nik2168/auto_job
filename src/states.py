@@ -20,6 +20,9 @@ class WorkflowState(TypedDict, total=False):
     output_dir: str
     output_email_path: str
     errors: list[str]
+    dynamic_resume: bool  # when True, tailor_resume adapts resume_content to the JD and a per-JD PDF is built
+    tailored_resume_pdf_path: str
+    target_job_title: str
     send_email: bool  # when True, after write_outputs run send_email node
     send_email_result: str
     send_email_recipients: list[str]

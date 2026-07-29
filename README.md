@@ -43,12 +43,19 @@ Resume refinement and cover email generation using LangGraph. The workflow split
 make run              # generate emails for each jd_*.txt
 make run-email-check  # review each email, then choose send/reject
 make run-email        # generate and auto-send emails
+
+# Dynamic resume mode: tailor the resume to each JD (skills order, role titles,
+# top bullets) and attach a per-JD generated PDF instead of the static resume.pdf
+make run-dynamic              # tailor + generate, no sending
+make run-dynamic-email-check  # tailor, review each email + PDF, then send/reject
+make run-dynamic-email        # tailor and auto-send with tailored PDF attached
 ```
 
 Or with uv directly:
 ```bash
 uv run python -m src.graph
 uv run python -m src.graph email-check
+uv run python -m src.graph dynamic email-check
 ```
 
 **Other Make targets:** `make sync` (install deps), `make clean` (remove cache), `make help` (list targets).
@@ -56,6 +63,7 @@ uv run python -m src.graph email-check
 Results are written under **`output/<role_slug>_N/`** per job:
 - **`email.json`** — generated cover email content
 - **`email.txt`** — human-readable email text
+- **`tailored_resume.json`** + **`<Name>_Resume.pdf`** — JD-tailored resume (dynamic mode only)
 
 ## Project structure
 
@@ -73,6 +81,7 @@ auto_resume/
     │   └── *.ttf           # TTF fonts (EBGaramond)
     └── nodes/
         ├── split_jds.py    # LLM split of input/jd.txt -> jd_*.txt
+        ├── tailor_resume.py  # LLM tailors resume to JD (dynamic mode)
         ├── generate_email.py
         ├── write_outputs.py
         └── send_email.py

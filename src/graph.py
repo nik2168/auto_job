@@ -1,16 +1,19 @@
-"""LangGraph workflow: generate email -> write outputs [-> send_email], looped per JD file.
+"""LangGraph workflow: tailor resume -> generate email -> write outputs [-> send_email], looped per JD file.
 
 Node connection diagram (per JD):
 
     [START]
         |
         v
-  +-----------------+     +---------------+     send_email?    +------------+
-  | generate_email  | --> | write_outputs | --> yes ---------->| send_email |--> END
-  +-----------------+     +---------------+     no --> END      +------------+
+  +---------------+     +----------------+     +---------------+     send_email?    +------------+
+  | tailor_resume | --> | generate_email | --> | write_outputs | --> yes ---------->| send_email |--> END
+  +---------------+     +----------------+     +---------------+     no --> END     +------------+
 
 run_workflow() loads input_resume.json once, optionally splits input/jd.txt
-into jd_*.txt via LLM, globs input/jd_*.txt, then invokes the 3-node graph once per JD file.
+into jd_*.txt via LLM, globs input/jd_*.txt, then invokes the graph once per JD file.
+tailor_resume is a no-op unless dynamic_resume mode is on (`python -m src.graph dynamic`);
+in dynamic mode it adapts the resume to each JD and write_outputs builds a per-JD PDF
+that send_email attaches instead of the static RESUME_PDF_PATH.
 """
 
 import json
@@ -21,7 +24,7 @@ from pathlib import Path
 
 from langgraph.graph import END, StateGraph
 
-from src.nodes import generate_email, send_email, write_outputs
+from src.nodes import generate_email, send_email, tailor_resume, write_outputs
 from src.nodes.generate_email import _extract_job_info
 from src.nodes.send_email import _extract_emails
 from src.nodes.split_jds import clear_master_jd, delete_split_jd, split_master_jd_if_present
@@ -55,15 +58,17 @@ def _next_output_dir(base_dir: Path, slug: str) -> Path:
 
 
 def build_graph():
-    """Build and compile the 3-node email generation graph."""
+    """Build and compile the email generation graph."""
     logger.info("Building workflow graph")
     graph = StateGraph(WorkflowState)
 
+    graph.add_node("tailor_resume", tailor_resume)
     graph.add_node("generate_email", generate_email)
     graph.add_node("write_outputs", write_outputs)
     graph.add_node("send_email", send_email)
 
-    graph.set_entry_point("generate_email")
+    graph.set_entry_point("tailor_resume")
+    graph.add_edge("tailor_resume", "generate_email")
     graph.add_edge("generate_email", "write_outputs")
     graph.add_conditional_edges("write_outputs", _after_write_route, {"send_email": "send_email", "end": END})
     graph.add_edge("send_email", END)
@@ -83,7 +88,7 @@ def _review_and_maybe_send(result: dict, jd_name: str) -> None:
     body = email_content.get("body", "")
     to_addresses = _extract_emails(job_description)
 
-    resume_path_str = settings.resume_pdf_path or ""
+    resume_path_str = result.get("tailored_resume_pdf_path") or settings.resume_pdf_path or ""
     resume_full = (settings.base_dir / resume_path_str) if resume_path_str else None
     resume_display = str(resume_full) if resume_full else "(none)"
     if resume_full and not resume_full.exists():
@@ -95,6 +100,8 @@ def _review_and_maybe_send(result: dict, jd_name: str) -> None:
     print(f"Subject: {subject}")
     print(f"To: {', '.join(to_addresses) if to_addresses else '(no addresses)'}")
     print(f"Resume attachment: {resume_display}")
+    if result.get("target_job_title"):
+        print(f"Resume tailored for: {result['target_job_title']}")
     print("-" * 60)
     print("Body:")
     print(body)
@@ -112,9 +119,14 @@ def _review_and_maybe_send(result: dict, jd_name: str) -> None:
     print()
 
 
-def run_workflow(send_email_flag: bool = False, email_check_mode: bool = False) -> list[dict]:
+def run_workflow(
+    send_email_flag: bool = False,
+    email_check_mode: bool = False,
+    dynamic_resume: bool = False,
+) -> list[dict]:
     """Run the workflow for each JD file in input/ and return list of final states.
-    If email_check_mode is True, run without sending then prompt to review and send each email."""
+    If email_check_mode is True, run without sending then prompt to review and send each email.
+    If dynamic_resume is True, tailor the resume to each JD and attach a per-JD generated PDF."""
     # Load resume content once
     resume_path = settings.input_dir / settings.resume_content_filename
     if not resume_path.exists():
@@ -160,6 +172,7 @@ def run_workflow(send_email_flag: bool = False, email_check_mode: bool = False) 
             "resume_content": resume_content,
             "output_dir": str(output_dir),
             "send_email": use_send_flag,
+            "dynamic_resume": dynamic_resume,
         }
 
         result = app.invoke(initial)
@@ -197,4 +210,5 @@ if __name__ == "__main__":
     setup_logging()
     do_send_email = "email" in sys.argv
     email_check_mode = "email-check" in sys.argv
-    run_workflow(send_email_flag=do_send_email, email_check_mode=email_check_mode)
+    dynamic_resume = "dynamic" in sys.argv
+    run_workflow(send_email_flag=do_send_email, email_check_mode=email_check_mode, dynamic_resume=dynamic_resume)

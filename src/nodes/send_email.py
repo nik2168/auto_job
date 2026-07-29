@@ -98,7 +98,7 @@ def send_email(state: WorkflowState) -> dict:
             to_addresses=to_addresses,
             subject=subject,
             body=body,
-            resume_pdf_path=settings.resume_pdf_path or None,
+            resume_pdf_path=state.get("tailored_resume_pdf_path") or settings.resume_pdf_path or None,
         )
         return {"send_email_result": "sent", "send_email_recipients": to_addresses}
     except Exception as e:
