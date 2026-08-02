@@ -1,78 +1,122 @@
 {
   "name": "NIKHIL KOSHAL",
   "contact": {
-    "github_handle": "nik2168",
     "email": "nikhilyadavhry@gmail.com",
-    "linkedin_label": "Linkedin",
+    "mobile": "+91 8396810722",
+    "linkedin_label": "LinkedIn",
     "portfolio_label": "Portfolio",
-    "mobile": "+91 8396810722"
+    "github_handle": "nik2168",
+    "linkedin_url": "https://www.linkedin.com/in/nikhil-koshal",
+    "portfolio_url": "https://nikhilkoshal.vercel.app",
+    "github_url": "https://github.com/nik2168"
   },
-  "summary": "Software Engineer with 2 years of experience building AI-powered products — from LLM-driven chatbots and recommendation engines to real-time analytics dashboards and cross-platform mobile apps. Led state-level government projects serving thousands of daily users, with a track record of hackathon wins and performance awards.",
-  "education": {
-    "institution": "INDIRA GANDHI UNIVERSITY",
-    "location": "Rewari, Haryana",
-    "degree": "Masters In Computer Applications;  CGPA: 8.9/10",
-    "date": "June, 2024-2026"
-  },
-  "skills": [
-    ["Languages:", " JavaScript, TypeScript, Python, C++, Java"],
-    ["Frontend:", " React Native, React.js, Next.js, Redux, HTML, CSS, Tailwind CSS"],
-    ["Backend:", " Node.js, Express.js, FastAPI, RESTful APIs, WebSockets, MongoDB, PostgreSQL, Redis"],
-    ["AI/ML:", " LangChain, LangGraph, RAG, Ollama, Hugging Face, TensorFlow.js, AI Agents"],
-    ["DevOps & Tools:", " Docker, Git, GitHub Actions, CI/CD, Postman"]
-  ],
-  "experience": [
+  "sections": [
     {
-      "company": "MindCres Technologies",
-      "location": "hybrid, India",
-      "role": "Software Engineer – AI/Full Stack",
-      "date": "Jul 2025 – Present",
-      "bullets": [
-        "Led end-to-end projects, including a state-level public grievance system for Andhra Pradesh — building analytics dashboards, AI chatbots, and a performance-optimized backend handling thousands of grievances daily.",
-        "Engineered LLM-powered backends using LangGraph, LangChain, FastAPI, RAG, and Ollama — delivering chatbots, sentiment analysis pipelines, and model training workflows serving thousands of production users.",
-        "Optimized production backend performance on OLAP-heavy workloads through database indexing, fact tables, materialized views, and API response caching — while maintaining concurrent OLTP reliability and production CI/CD pipelines.",
-        "Won 1st place (116 companies) in hackathon, securing a state Government contract for the public grievance platform."
+      "type": "experience",
+      "title": "WORK EXPERIENCE",
+      "items": [
+        {
+          "company": "MindCres Technologies",
+          "location": "hybrid, India",
+          "role": "Software Engineer – AI/Full Stack",
+          "date": "Jul 2025 – Present",
+          "bullets": [
+            "[**PGRS (Govt. of Andhra Pradesh)**](https://pgrs.ap.gov.in) — Built the analytics and routing stack for the live state grievance portal, used by **100k+ monthly users** statewide and **2,000+** government officers.",
+            "Cut dashboard API response times from **90s to 4s** on a constantly updating **14M+** record dataset by optimizing queries, indexing, caching layers, and summary/fact tables for geo and time-series analytics.",
+            "Shipped district-level insight modules (resolution rates, officer rankings, **geographical hotspots**), a **WhatsApp intake pipeline** auto-routing **40,000+** grievances a month via **RAG**, and a post-resolution **voice feedback pipeline** scoring call audio to verify resolution and **flag bribe demands**.",
+            "[**HomeKeyy**](https://play.google.com/store/apps/details?id=com.mindcres.homekey) — Shipped end-to-end food and amenities ordering, rent and utility bill payments, and cron-driven auto bill generation for a flat-booking app used by **thousands of users daily** across 5+ Indian cities.",
+            "Standardized **6+ internal projects** on reusable toolkits with dynamic config and GitHub Actions CI."
+          ]
+        },
+        {
+          "company": "Codespark Labs",
+          "location": "remote, US",
+          "role": "Jr. Software Engineer - Contract",
+          "date": "Jan 2025 – May 2025",
+          "bullets": [
+            "Untangled circular dependency chains between tightly coupled business logic and UI layers, then cut page load times by **60%** through memoization, lazy loading, and asset optimization.",
+            "Built complex, interaction-driven UI animations in React using **Framer Motion**.",
+            "Developed **CRM platform** features spanning UI components and their supporting APIs."
+          ]
+        },
+        {
+          "company": "Brihat Infotech",
+          "location": "remote, India",
+          "role": "Full Stack Developer Intern",
+          "date": "Aug 2024 – Nov 2024",
+          "bullets": [
+            "Built an end-to-end online mentoring product on the **MERN stack** with **Socket.IO** and Tailwind CSS.",
+            "Built real-time session management for **2,000+** live WebSocket sessions with secure payments."
+          ]
+        }
       ]
     },
     {
-      "company": "Codespark Labs",
-      "location": "Delhi, India",
-      "role": "Jr. Software Development Engineer",
-      "date": "Jan 2025 – May 2025",
-      "bullets": [
-        "Resolved complex circular dependency chains between tightly coupled business logic and UI layers, improving modularity.",
-        "Improved frontend performance through memoization, lazy loading — resulting faster page load times and experience.."
+      "type": "education",
+      "title": "EDUCATION",
+      "items": [
+        {
+          "institution": "INDIRA GANDHI UNIVERSITY",
+          "location": "Rewari, Haryana",
+          "degree": "Master of Computer Applications (MCA); CGPA: 8.9/10",
+          "date": "June 2024 - June 2026",
+          "course_work": ""
+        }
       ]
     },
     {
-      "company": "Brihat Infotech",
-      "location": "remote, India",
-      "role": "Full Stack Developer Intern",
-      "date": "Aug 2024 – Nov 2024",
-      "bullets": [
-        "Designed real-time session service with secure payment flows and session state sync over WebSockets using MERN stack.."
-      ]
-    }
-  ],
-  "achievements": [
-    "Genesis Award, MindCres Technologies (Feb 2026) — Recognized for outstanding performance and project delivery.",
-    "1st Place, Inter-Company Hackathon (Dec 2025) — Won against 116 companies."
-  ],
-  "projects": [
-    {
-      "title": "SMART HOME AUTOMATION ASSISTANT",
-      "link_text": "Github",
-      "date": "",
-      "bullets": [
-        "Built an IoT home automation system using ESP32, Node.js, React Native, MQTT, and WebSockets — with an NLP-based AI assistant to parse natural-language commands into real-time device control actions."
+      "type": "skills",
+      "title": "SKILLS",
+      "items": [
+        ["AI/ML:", " LangChain, LangGraph, RAG, LLMs, Ollama, Hugging Face, Pipecat, TensorFlow.js, NumPy"],
+        ["Backend:", " Node.js, Express.js, FastAPI, REST APIs, WebSockets, Socket.IO"],
+        ["Frontend:", " React.js, Next.js, React Native, Redux, Framer Motion, Flutter, Tailwind"],
+        ["Databases:", " PostgreSQL, MongoDB, Prisma, Vector Databases"],
+        ["Languages:", " JavaScript, Python, C++, Java"],
+        ["DevOps & Tools:", " Docker, AWS, Google Cloud, GitHub Actions, Git, Bitbucket"]
       ]
     },
     {
-      "title": "E-COMMERCE PLATFORM WITH AI-BASED RECOMMENDATION ENGINE",
-      "link_text": "Github",
-      "date": "",
-      "bullets": [
-        "Built a full-stack e-commerce ecosystem (React Native, Next.js, Node.js) with Google OAuth, Maps API, and a TensorFlow.js-powered recommendation engine personalizing suggestions based on 50+ behavioral signals."
+      "type": "bullets",
+      "title": "ACHIEVEMENTS",
+      "items": [
+        "**Genesis Award**, MindCres Technologies (Feb 2026) — Recognized for outstanding performance and project delivery.",
+        "**1st Place** in Inter-Company Hackathon (Dec 2025) among **106** participating teams.",
+        "**NPTEL** Elite Certificate in **Data Analysis with Python**, **IIT Roorkee**"
+      ]
+    },
+    {
+      "type": "projects",
+      "title": "PROJECTS",
+      "items": [
+        {
+          "title": "E-commerce platform with Recommendation Engine",
+          "link_text": "Github",
+          "extra_links": ["Video", "Live"],
+          "date": "Apr 2025 – Jul 2025",
+          "bullets": [
+            "Built a full-stack e-commerce ecosystem (React Native, Next.js, Node.js) with Google OAuth and Maps API, plus a **TensorFlow.js** engine that ranks products in-browser from live session behavior."
+          ],
+          "urls": [
+            "https://github.com/nik2168/FoodHub.git",
+            "https://youtu.be/-sv0BIrsUH8",
+            "https://noxcart.vercel.app"
+          ]
+        },
+        {
+          "title": "Smart Home Automation Assistant",
+          "link_text": "Github",
+          "extra_links": ["Video"],
+          "date": "",
+          "bullets": [
+            "ESP32 + MQTT home automation with an **NLP assistant** turning natural language into device actions.",
+            "Built a **React Native** app for appliance control, backed by a cloud-deployed **Node.js** server."
+          ],
+          "urls": [
+            "https://github.com/nik2168/lightsync_IOT_Project.git",
+            "https://youtu.be/17o9sUPgwCE"
+          ]
+        }
       ]
     }
   ]

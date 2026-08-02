@@ -1,4 +1,4 @@
-"""State schema for the resume refinement and email generation workflow."""
+"""State schema for the email generation workflow."""
 
 from typing import TypedDict
 
@@ -16,13 +16,13 @@ class WorkflowState(TypedDict, total=False):
 
     job_description: str
     resume_content: dict
-    refined_resume_content: dict
     email_content: EmailContent
     output_dir: str
-    output_resume_path: str
     output_email_path: str
-    output_compare_path: str
     errors: list[str]
+    dynamic_resume: bool  # when True, tailor_resume adapts resume_content to the JD and a per-JD PDF is built
+    tailored_resume_pdf_path: str
+    target_job_title: str
     send_email: bool  # when True, after write_outputs run send_email node
     send_email_result: str
     send_email_recipients: list[str]

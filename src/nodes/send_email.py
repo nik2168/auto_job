@@ -3,17 +3,16 @@
 import logging
 import re
 import smtplib
+from email.mime.application import MIMEApplication
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from email.mime.application import MIMEApplication
-from pathlib import Path
 
 from src.lib.config import settings
-from src.states import EmailContent, WorkflowState
+from src.states import WorkflowState
 
 logger = logging.getLogger(__name__)
 
-# Match typical email addresses in text (RFC 5322–style local@domain)
+# Match typical email addresses in text (RFC 5322-style local@domain)
 _EMAIL_PATTERN = re.compile(
     r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
 )
@@ -35,12 +34,17 @@ def _send_via_smtp(
     to_addresses: list[str],
     subject: str,
     body: str,
-    attachment_path: str | None = None,
-) -> None:
-    """Send a single email to all recipients (To: first, rest BCC for privacy). Optionally attach PDF."""
+    resume_pdf_path: str | None = None,
+) -> bool:
+    """Send a single email to all recipients (To: first, rest BCC for privacy). Attaches resume PDF if path given and exists.
+
+    Returns True if the message was actually handed to the SMTP server, False if
+    the send was skipped. Callers must not treat a skip as a successful send —
+    the graph deletes the source JD file on success.
+    """
     if not settings.smtp_host or not settings.from_email:
         logger.warning("SMTP not configured (SMTP_HOST / FROM_EMAIL); skipping send")
-        return
+        return False
 
     msg = MIMEMultipart()
     msg["Subject"] = subject
@@ -51,11 +55,19 @@ def _send_via_smtp(
 
     msg.attach(MIMEText(body, "plain", "utf-8"))
 
-    if attachment_path and Path(attachment_path).exists():
-        with open(attachment_path, "rb") as f:
-            part = MIMEApplication(f.read(), _subtype="pdf")
-        part.add_header("Content-Disposition", "attachment", filename=Path(attachment_path).name)
-        msg.attach(part)
+    if resume_pdf_path:
+        path = settings.base_dir / resume_pdf_path
+        if path.exists():
+            with open(path, "rb") as f:
+                part = MIMEApplication(f.read(), _subtype="pdf")
+            part.add_header("Content-Disposition", "attachment", filename=path.name)
+            msg.attach(part)
+            logger.info("Attached resume: %s", path)
+        else:
+            # The body asserts the resume is attached; sending without it would
+            # be worse than not sending at all.
+            logger.error("Resume PDF not found at %s; skipping send", path)
+            return False
 
     recipients = list(to_addresses)
     use_tls = settings.smtp_use_tls
@@ -68,15 +80,15 @@ def _send_via_smtp(
             server.login(settings.smtp_user, settings.smtp_password)
         server.sendmail(settings.from_email, recipients, msg.as_string())
     logger.info("Sent email to %d recipient(s): %s", len(recipients), ", ".join(recipients[:3]) + ("..." if len(recipients) > 3 else ""))
+    return True
 
 
 def send_email(state: WorkflowState) -> dict:
-    """Extract emails from job description and send the generated proposal email (and optional PDF) to them."""
+    """Extract emails from job description and send the generated proposal email."""
     logger.info("Node: send_email — extracting addresses from job description and sending email")
 
     job_description = state.get("job_description") or ""
     email_content = state.get("email_content")
-    output_resume_path = state.get("output_resume_path")
 
     to_addresses = _extract_emails(job_description)
     if not to_addresses:
@@ -91,12 +103,15 @@ def send_email(state: WorkflowState) -> dict:
     body = email_content.get("body") or "Please see attached resume."
 
     try:
-        _send_via_smtp(
+        delivered = _send_via_smtp(
             to_addresses=to_addresses,
             subject=subject,
             body=body,
-            attachment_path=output_resume_path,
+            resume_pdf_path=state.get("tailored_resume_pdf_path") or settings.resume_pdf_path or None,
         )
+        if not delivered:
+            # Not "sent": the graph deletes the source JD only on a real send.
+            return {"send_email_result": "not_sent"}
         return {"send_email_result": "sent", "send_email_recipients": to_addresses}
     except Exception as e:
         logger.exception("Failed to send email: %s", e)
